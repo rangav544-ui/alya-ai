@@ -1,0 +1,6 @@
+{
+  "name": "ALYA AI",
+  "description": "Your intelligent, playful, voice-first personal AI companion powered by Gemini.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

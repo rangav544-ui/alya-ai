@@ -1,0 +1,12 @@
+{
+  "appId": "com.alyaai.assistant",
+  "appName": "ALYA AI",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#030816"
+  }
+}

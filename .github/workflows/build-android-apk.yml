@@ -1,0 +1,68 @@
+name: Build ALYA AI Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install dependencies and build web bundle
+        run: |
+          npm install
+          npm run build
+
+      - name: Initialize Capacitor Android project
+        run: |
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap add android
+          npx cap sync android
+
+      - name: Add Android permissions for Voice, Torch, and Background Service
+        run: |
+          python3 - << 'EOF'
+          from pathlib import Path
+          manifest_path = Path("android/app/src/main/AndroidManifest.xml")
+          text = manifest_path.read_text()
+          perms = [
+              'android.permission.RECORD_AUDIO',
+              'android.permission.MODIFY_AUDIO_SETTINGS',
+              'android.permission.CAMERA',
+              'android.permission.CALL_PHONE',
+              'android.permission.FOREGROUND_SERVICE',
+          ]
+          insert_lines = ""
+          for p in perms:
+              if p not in text:
+                  insert_lines += f'    <uses-permission android:name="{p}" />\n'
+          if insert_lines:
+              text = text.replace("<application", insert_lines + "    <application", 1)
+              manifest_path.write_text(text)
+          EOF
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload ALYA AI APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: alya-ai-android-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
